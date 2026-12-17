@@ -1,0 +1,14 @@
+{% extends 'layouts/box.html' %}
+
+{% block head_title %}Delete Account - {{ PROJECT_TITLE }}{% endblock %}
+
+{% block content %}
+<h1>Delete Account</h1>
+<p>Are you sure you want to delete your account?</p>
+
+<form method="POST">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+    <button type="submit" class="button-red mt-6">Yes, I want to delete my account</button>
+    <a class="button button-gray ml-1" href="{{ cancel_url }}">Cancel</a>
+</form>
+{% endblock %}

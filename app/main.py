@@ -11,7 +11,7 @@ from app.config import get_settings
 from app.core.dependencies import LoginRequiredRedirect, is_htmx
 from app.core.templates import render
 from app.database import init_db
-from app.routers import auth
+from app.routers import auth, users
 
 settings = get_settings()
 
@@ -62,6 +62,7 @@ def create_app() -> FastAPI:
     app.mount("/media", StaticFiles(directory=str(settings.MEDIA_DIR)), name="media")
 
     app.include_router(auth.router)
+    app.include_router(users.router)
 
     @app.get("/health", tags=["health"])
     async def health_check():

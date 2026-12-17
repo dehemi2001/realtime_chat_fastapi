@@ -1,0 +1,71 @@
+{% extends 'layouts/box.html' %}
+
+{% block head_title %}{% if onboarding %}Complete your Profile{% else %}Edit your Profile{% endif %} - {{ PROJECT_TITLE }}{% endblock %}
+
+{% block content %}
+
+{% if onboarding %}
+<h1 class="mb-4">Complete your Profile</h1>
+{% else %}
+<h1 class="mb-4">Edit your Profile</h1>
+{% endif %}
+
+<div class="text-center flex flex-col items-center">
+    <img id="avatar" class="w-36 h-36 rounded-full object-cover my-4" src="{{ user.avatar }}" />
+    <div class="text-center max-w-md">
+        <h1 id="displayname">{{ user.displayname or "" }}</h1>
+        <div class="text-gray-400 mb-2 -mt-3">@{{ user.username }}</div>
+    </div>
+</div>
+
+{% if errors %}
+<div class="mb-4">
+    <ul class="errorlist">
+        {% for error in errors %}
+        <li>{{ error }}</li>
+        {% endfor %}
+    </ul>
+</div>
+{% endif %}
+
+<form method="POST" enctype="multipart/form-data">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+
+    <p>
+        <input type="file" name="image" id="id_image" accept="image/*">
+    </p>
+    <p>
+        <input type="text" name="displayname" id="id_displayname" maxlength="20"
+            placeholder="Add display name" value="{{ user.displayname or '' }}">
+    </p>
+    <p>
+        <textarea name="info" id="id_info" rows="3" placeholder="Add information">{{ user.info or '' }}</textarea>
+    </p>
+
+    <button type="submit">Submit</button>
+    {% if onboarding %}
+    <a class="button button-gray ml-1" href="/">Skip</a>
+    {% else %}
+    <a class="button button-gray ml-1" href="{{ cancel_url }}">Cancel</a>
+    {% endif %}
+</form>
+
+<script>
+    const fileInput = document.querySelector('input[type="file"]');
+    fileInput.addEventListener('change', (event) => {
+        const file = event.target.files[0];
+        const image = document.querySelector('#avatar');
+        if (file && file.type.includes('image')) {
+            const url = URL.createObjectURL(file);
+            image.src = url;
+        }
+    });
+
+    const displayNameInput = document.getElementById('id_displayname');
+    const displayNameOutput = document.getElementById('displayname');
+    displayNameInput.addEventListener('input', (event) => {
+        displayNameOutput.innerText = event.target.value;
+    });
+</script>
+
+{% endblock %}

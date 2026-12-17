@@ -1,0 +1,9 @@
+<form action="/profile/emailchange/" method="post" class="flex gap-2 text-black" autocomplete="off">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+    <input type="email" name="email" value="{{ user.email }}" required placeholder="New email address">
+    <button class="block !bg-gray-800" type="submit">Submit</button>
+</form>
+
+<a hx-swap-oob="true" id="email-edit" href="/profile/settings/" class="font-medium text-blue-600 hover:underline">
+    Cancel
+</a>
