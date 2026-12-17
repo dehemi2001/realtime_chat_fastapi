@@ -5,6 +5,7 @@ from fastapi.staticfiles import StaticFiles
 from starlette.middleware.sessions import SessionMiddleware
 
 from app.config import get_settings
+from app.database import init_db
 
 settings = get_settings()
 
@@ -14,6 +15,7 @@ async def lifespan(app: FastAPI):
     settings.MEDIA_DIR.mkdir(parents=True, exist_ok=True)
     (settings.MEDIA_DIR / "avatars").mkdir(parents=True, exist_ok=True)
     (settings.MEDIA_DIR / "files").mkdir(parents=True, exist_ok=True)
+    await init_db()
     yield
 
 
