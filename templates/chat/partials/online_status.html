@@ -1,0 +1,23 @@
+<div id="online-user-count" class="flex items-center shrink-0">
+    {% if online_users_count %}
+    <span class="bg-red-500 rounded-lg py-1 px-2 text-white text-sm ml-2 sm:ml-4 whitespace-nowrap">
+        {{ online_users_count }} online
+    </span>
+    {% endif %}
+</div>
+
+<div id="online-in-chats">
+    {% if online_in_chats %}
+    <div class="green-dot absolute top-2 right-2 z-20"></div>
+    {% endif %}
+</div>
+
+<div id="online-icon-public-chat" class="{% if public_chat_online %}green-dot{% else %}graylight-dot{% endif %}"></div>
+
+{% for chat in user.chat_groups %}
+    {% if chat.group_name in online_chat_names %}
+    <div id="online-icon-{{ chat.group_name }}" class="green-dot"></div>
+    {% else %}
+    <div id="online-icon-{{ chat.group_name }}" class="graylight-dot"></div>
+    {% endif %}
+{% endfor %}

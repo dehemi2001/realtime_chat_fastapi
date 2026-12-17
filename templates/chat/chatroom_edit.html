@@ -1,0 +1,50 @@
+{% extends 'layouts/box.html' %}
+
+{% block head_title %}Edit Chat - {{ PROJECT_TITLE }}{% endblock %}
+
+{% block content %}
+<h1>Edit Chat</h1>
+
+{% if errors %}
+<div class="mb-4">
+    <ul class="errorlist">
+        {% for error in errors %}
+        <li>{{ error }}</li>
+        {% endfor %}
+    </ul>
+</div>
+{% endif %}
+
+<form method="post">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+    <input type="text" name="groupchat_name" id="id_groupchat_name"
+        class="p-4 text-xl font-bold mb-4" maxlength="128" required value="{{ chat_group.groupchat_name or '' }}">
+
+    <div class="my-4">
+        <h2>Members</h2>
+        {% for member in chat_group.members %}
+        <div class="flex justify-between items-center">
+            <div class="flex items-center gap-2 py-2">
+                <img class="w-14 h-14 rounded-full object-cover" src="{{ member.avatar }}" />
+                <div>
+                    <span class="font-bold">{{ member.name }}</span>
+                    <span class="text-sm font-light text-gray-600">@{{ member.username }}</span>
+                </div>
+            </div>
+
+            {% if member.id != chat_group.admin_id %}
+            <div class="inline-block pr-4">
+                <input type="checkbox" name="remove_members" value="{{ member.id }}"
+                    class="relative p-5 cursor-pointer appearance-none rounded-md border after:absolute after:left-0 after:top-0 after:h-full after:w-full after:bg-[url('https://img.icons8.com/ffffff/32/multiply.png')] after:bg-center checked:bg-red-500 hover:ring hover:ring-gray-300 focus:outline-none" />
+            </div>
+            {% endif %}
+        </div>
+        {% endfor %}
+    </div>
+
+    <button class="mt-2" type="submit">Update</button>
+</form>
+
+<a href="/chat/delete/{{ chat_group.group_name }}"
+    class="flex justify-end mt-4 text-gray-400 hover:text-red-500">Delete Chatroom</a>
+{% endblock %}

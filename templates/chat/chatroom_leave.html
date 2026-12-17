@@ -1,0 +1,15 @@
+{% extends 'layouts/box.html' %}
+
+{% block head_title %}Leave Chatroom - {{ PROJECT_TITLE }}{% endblock %}
+
+{% block content %}
+<h1>Leave this chatroom?</h1>
+
+<h2>{{ chat_group.groupchat_name or "Private Chat" }}</h2>
+
+<form method="POST">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+    <button type="submit" class="button-red mt-4">Yes, leave</button>
+    <a class="button button-gray ml-1" href="/chat/room/{{ chat_group.group_name }}">Cancel</a>
+</form>
+{% endblock %}

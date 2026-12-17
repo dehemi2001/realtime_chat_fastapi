@@ -10,8 +10,8 @@ from starlette.middleware.sessions import SessionMiddleware
 from app.config import get_settings
 from app.core.dependencies import LoginRequiredRedirect, is_htmx
 from app.core.templates import render
-from app.database import init_db
-from app.routers import auth, users
+from app.database import AsyncSessionLocal, init_db
+from app.routers import auth, chat, users
 
 settings = get_settings()
 
@@ -31,6 +31,7 @@ def create_app() -> FastAPI:
         debug=settings.DEBUG,
         lifespan=lifespan,
     )
+    app.state.session_factory = AsyncSessionLocal
 
     app.add_middleware(
         SessionMiddleware,
@@ -63,6 +64,7 @@ def create_app() -> FastAPI:
 
     app.include_router(auth.router)
     app.include_router(users.router)
+    app.include_router(chat.router)
 
     @app.get("/health", tags=["health"])
     async def health_check():

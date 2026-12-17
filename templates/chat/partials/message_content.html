@@ -1,0 +1,11 @@
+{% if message.body %}
+<span>{{ message.body }}</span>
+{% elif message.file %}
+{% if message.is_image %}
+<img class="max-w-full h-auto rounded-lg" src="{{ message.file_url }}" />
+{% else %}
+&#x1F4CE; <a class="cursor-pointer italic hover:underline" href="{{ message.file_url }}" download>
+    {{ message.filename }}
+</a>
+{% endif %}
+{% endif %}
