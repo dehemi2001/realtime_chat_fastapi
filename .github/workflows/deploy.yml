@@ -1,0 +1,82 @@
+name: CI/CD - Test & Deploy
+
+on:
+  push:
+    branches:
+      - main
+  workflow_dispatch:
+
+concurrency:
+  group: deploy-production
+  cancel-in-progress: false
+
+jobs:
+  test:
+    name: Run Tests
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: |
+            requirements.txt
+            requirements-dev.txt
+
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements-dev.txt
+
+      - name: Run pytest
+        run: pytest -v
+
+  deploy:
+    name: Deploy to Oracle VPS
+    needs: test
+    runs-on: ubuntu-latest
+    if: github.ref == 'refs/heads/main'
+
+    steps:
+      - name: Deploy over SSH
+        env:
+          VPS_HOST: ${{ secrets.VPS_HOST }}
+          VPS_USER: ${{ secrets.VPS_USER }}
+          VPS_SSH_KEY: ${{ secrets.VPS_SSH_KEY }}
+        run: |
+          set -euo pipefail
+          mkdir -p ~/.ssh
+          chmod 700 ~/.ssh
+          KEY_FILE="$(mktemp ~/.ssh/deploy_key_XXXXXX)"
+          trap 'rm -f "$KEY_FILE"' EXIT
+          printf '%s\n' "$VPS_SSH_KEY" > "$KEY_FILE"
+          chmod 600 "$KEY_FILE"
+          ssh-keyscan -H "$VPS_HOST" >> ~/.ssh/known_hosts
+
+          ssh -i "$KEY_FILE" -o BatchMode=yes -o ConnectTimeout=15 "${VPS_USER}@${VPS_HOST}" '
+            set -euo pipefail
+            cd /home/ubuntu/realtime_chat_fastapi
+            git pull --ff-only origin main
+            source venv/bin/activate
+            pip install -r requirements.txt
+            alembic upgrade head
+            chmod -R a+rX static
+            sudo -n systemctl restart uvicorn_rtchat
+            sudo -n systemctl is-active uvicorn_rtchat
+
+            for i in $(seq 1 10); do
+              if curl -fsS http://127.0.0.1:8004/health | grep -q "\"ok\""; then
+                echo "Health check passed!"
+                exit 0
+              fi
+              sleep 1
+            done
+
+            echo "Health check failed!" >&2
+            exit 1
+          '
