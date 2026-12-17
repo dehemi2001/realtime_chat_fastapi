@@ -1,0 +1,14 @@
+{% extends 'layouts/box.html' %}
+
+{% block head_title %}Sign Out - {{ PROJECT_TITLE }}{% endblock %}
+
+{% block content %}
+<h1>Sign Out</h1>
+<p>Are you sure you want to sign out?</p>
+
+<form method="post" action="/accounts/logout/">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+    <button type="submit" class="button-red mt-4">Sign Out</button>
+    <a class="button button-gray ml-1" href="/">Cancel</a>
+</form>
+{% endblock %}
